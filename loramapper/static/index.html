@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LoRaMapper</title>
+  <meta name="description" content="LoRaMapper: map LoRa nodes for deployment planning.">
+  <meta name="theme-color" content="#1b2a41">
+  <link rel="icon" href="/static/brand/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/static/brand/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="/static/brand/apple-touch-icon.png">
+  <link rel="stylesheet" href="/static/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/static/vendor/geoman/leaflet-geoman.css">
+  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/print.css" media="print">
+</head>
+<body>
+<!-- shared SVG patterns (hatching) referenced by Leaflet paths via fill="url(#...)" -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="hatch-obst" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="rgba(160,110,70,0.18)"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#7a4a2a" stroke-width="1.6"/>
+    </pattern>
+    <pattern id="hatch-gap" patternUnits="userSpaceOnUse" width="10" height="10" patternTransform="rotate(-45)">
+      <rect width="10" height="10" fill="rgba(220,40,40,0.10)"/>
+      <line x1="0" y1="0" x2="0" y2="10" stroke="#c81e1e" stroke-width="1.4"/>
+    </pattern>
+  </defs>
+</svg>
+
+<div id="app">
+  <aside id="sidebar">
+    <header class="brand">
+      <img class="logo" src="/static/brand/logo-on-dark.svg" alt="LoRaMapper" width="214" height="40">
+      <div class="sub">Map LoRa nodes for deployment planning</div>
+    </header>
+
+    <section class="panel">
+      <h2>Project</h2>
+      <div class="row">
+        <select id="project-select" aria-label="Project"></select>
+        <button id="project-new" title="New project">New</button>
+      </div>
+      <div class="row">
+        <input id="project-name" placeholder="Project name" aria-label="Project name">
+        <select id="project-freq" aria-label="Frequency">
+          <option value="915">915 MHz (US)</option>
+          <option value="868">868 MHz (EU)</option>
+          <option value="433">433 MHz</option>
+        </select>
+      </div>
+      <div class="row">
+        <button id="project-save">Save project</button>
+        <button id="project-delete" class="danger">Delete</button>
+      </div>
+      <div class="row">
+        <button id="demo-load" title="Add the synthetic Chicago / TRAILblazer example maps">Load Chicago demo maps</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 id="site-form-title">Add site</h2>
+      <form id="site-form" autocomplete="off">
+        <input type="hidden" id="site-id">
+        <div class="row names">
+          <label class="grow">Long name <input id="site-name" required maxlength="120" placeholder="e.g. TRAILblazer UIC Hub"></label>
+          <label class="short">Short <input id="site-short" maxlength="4" placeholder="TBUC" autocapitalize="characters" spellcheck="false" title="Meshtastic-style short name: up to 4 letters or digits"></label>
+        </div>
+        <label>Location
+          <input id="site-coord" required placeholder="41.87395, -87.65105 · DMS · MGRS · UTM">
+        </label>
+        <div id="coord-preview" class="hint"></div>
+        <div class="row">
+          <button type="button" id="pick-on-map">Pick on map</button>
+        </div>
+        <fieldset>
+          <legend>Range circles</legend>
+          <label class="chk"><input type="checkbox" id="r2" checked> 2 mi</label>
+          <label class="chk"><input type="checkbox" id="r4" checked> 4 mi</label>
+          <label class="chk">custom <input type="number" id="rcustom" min="0.1" max="100" step="0.1" placeholder="mi" class="num"></label>
+        </fieldset>
+        <label>Antenna height AGL (ft) <input type="number" id="site-ant" value="10" min="0" max="3000" step="1" class="num"></label>
+        <div class="row">
+          <button type="submit" id="site-submit" class="primary">Add site</button>
+          <button type="button" id="site-cancel" hidden>Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Sites <span id="site-count" class="count"></span></h2>
+      <ul id="site-list" class="list"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Links</h2>
+      <div class="row">
+        <select id="link-a" aria-label="Link from"></select>
+        <span class="arrow">→</span>
+        <select id="link-b" aria-label="Link to"></select>
+        <button id="link-add" class="primary">Link</button>
+      </div>
+      <div class="row">
+        <button id="link-click-mode" title="Click site A then site B on the map">Link by clicking sites</button>
+      </div>
+      <div id="link-table"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Obstacles</h2>
+      <div class="row">
+        <button data-draw="obstacle:Polygon">Polygon</button>
+        <button data-draw="obstacle:Rectangle">Rectangle</button>
+        <button data-draw="obstacle:Line">Line / ridge</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="edit-shapes"> Edit shapes on map</label>
+      <ul id="obstacle-list" class="list"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Coverage holes</h2>
+      <div class="row">
+        <button data-draw="aoi:Polygon">Draw area of interest</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="show-coverage" checked> Show gaps</label>
+      <label>Using ring
+        <select id="coverage-ring"><option value="outer">outer (largest)</option><option value="inner">inner (smallest)</option></select>
+      </label>
+      <ul id="aoi-list" class="list"></ul>
+    </section>
+
+    <section class="panel">
+      <h2>Map layers</h2>
+      <label class="chk"><input type="radio" name="base" value="usgs_topo" checked> USGS Topo</label>
+      <label class="chk"><input type="radio" name="base" value="opentopomap"> OpenTopoMap</label>
+      <label class="chk"><input type="checkbox" id="sat-toggle"> Satellite overlay</label>
+      <div class="row">
+        <select id="sat-source"><option value="esri_imagery">Esri World Imagery</option><option value="usgs_imagery">USGS Imagery</option></select>
+      </div>
+      <label>Satellite opacity <input type="range" id="sat-opacity" min="0" max="100" value="60"> <span id="sat-opacity-val">60%</span></label>
+      <label class="chk"><input type="checkbox" id="show-ranges" checked> Range circles</label>
+      <label class="chk"><input type="checkbox" id="show-bearings" checked> Bearing labels</label>
+      <div class="row"><button id="measure-mode">Measure</button></div>
+    </section>
+
+    <section class="panel">
+      <h2>Print &amp; export</h2>
+      <div class="row">
+        <select id="pdf-paper"><option value="letter">Letter</option><option value="tabloid">Tabloid 11×17</option></select>
+        <select id="pdf-orient"><option value="landscape">Landscape</option><option value="portrait">Portrait</option></select>
+      </div>
+      <div class="row">
+        <button id="export-pdf" class="primary">PDF</button>
+        <button id="print-btn">Print</button>
+      </div>
+      <div class="row">
+        <a id="export-geojson" class="btn" download>GeoJSON</a>
+        <a id="export-kml" class="btn" download>KML</a>
+        <label class="btn file">Import GeoJSON<input type="file" id="import-file" accept=".geojson,.json" hidden></label>
+      </div>
+    </section>
+    <footer class="foot"><a href="https://github.com/jeremyriel/loramapper" target="_blank" rel="noopener">LoRaMapper</a> <span id="app-version"></span> · MIT licence · no warranty. All geometry is computed server-side on the WGS84 ellipsoid (pyproj/GeographicLib). Magnetic: <span id="mag-model"></span>.</footer>
+  </aside>
+
+  <main id="map-wrap">
+    <div id="map"></div>
+    <div id="mode-banner" hidden></div>
+    <div id="cursor-readout"></div>
+
+    <div id="dialog" class="dialog" hidden>
+      <form id="dialog-form">
+        <h3 id="dialog-title">Obstacle</h3>
+        <label>Name <input id="dlg-name" maxlength="120"></label>
+        <label id="dlg-kind-wrap">Type
+          <select id="dlg-kind">
+            <option value="building">Building</option>
+            <option value="ridge">Ridge / hill</option>
+            <option value="trees">Trees / forest</option>
+            <option value="terrain">Terrain</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+        <label id="dlg-height-wrap">Height above ground (ft, optional) <input id="dlg-height" type="number" min="0" step="1" class="num"></label>
+        <div class="row">
+          <button type="submit" class="primary">Save</button>
+          <button type="button" id="dlg-cancel">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="profile-panel" hidden>
+      <div class="profile-head">
+        <strong id="profile-title"></strong>
+        <span id="profile-status" class="badge"></span>
+        <span id="profile-meta"></span>
+        <button id="profile-close" aria-label="Close">×</button>
+      </div>
+      <div id="profile-chart"></div>
+    </div>
+
+    <div id="toast" hidden></div>
+  </main>
+</div>
+
+<!-- print-only furniture -->
+<div id="print-block">
+  <div class="pb-title" id="pb-title"></div>
+  <div class="pb-meta" id="pb-meta"></div>
+  <div class="pb-row">
+    <div class="pb-north">
+      <svg viewBox="0 0 60 70" width="54" height="63" id="pb-north-svg"></svg>
+    </div>
+    <div class="pb-legend">
+      <div><span class="lg-x">✕</span> Site</div>
+      <div><span class="lg-link"></span> Link (true / magnetic)</div>
+      <div><span class="lg-range"></span> LoRa range circle</div>
+      <div><span class="lg-obst"></span> Obstacle</div>
+      <div><span class="lg-gap"></span> Coverage gap</div>
+    </div>
+    <div class="pb-links" id="pb-links"></div>
+  </div>
+</div>
+
+<script src="/static/vendor/leaflet/leaflet.js"></script>
+<script src="/static/vendor/geoman/leaflet-geoman.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoRaMapper social card</title>
+<!-- Rendered to PNG by scripts/capture.py (?layout=wide|square|story|banner at the card's pixel size).
+     Images are real app captures from docs/screenshots and docs/brand/social/assets. -->
+<style>
+@font-face { font-family: "Exo 2"; src: url("../../../../loramapper/static/vendor/fonts/Exo2-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Exo 2"; src: url("../../../../loramapper/static/vendor/fonts/Exo2-SemiBold.ttf"); font-weight: 600; }
+@font-face { font-family: "Exo 2"; src: url("../../../../loramapper/static/vendor/fonts/Exo2-ExtraBold.ttf"); font-weight: 800; }
+:root { --navy: #1b2a41; --navy-2: #22344f; --orange: #ff5a1f; --ink: #121a26; --mist: #c9d3e0; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 100%; height: 100%; }
+body { font-family: "Exo 2", sans-serif; background: var(--navy); color: #fff; overflow: hidden; position: relative; }
+/* faint waypoint-diamond lattice in the background */
+body::before { content: ""; position: absolute; inset: 0; opacity: .07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cpath d='M32 6L58 32L32 58L6 32Z' fill='none' stroke='%23ffffff' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-size: 64px 64px; }
+body::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: var(--orange); }
+.copy { position: absolute; z-index: 2; }
+.logo { display: block; width: 100%; height: auto; }
+.tag { font-weight: 600; color: #fff; line-height: 1.2; }
+ul { list-style: none; padding: 0; display: grid; }
+li { color: var(--mist); font-weight: 400; display: flex; align-items: center; line-height: 1.25; }
+li::before { content: ""; flex: none; width: .62em; height: .62em; background: var(--orange); transform: rotate(45deg); margin-right: .7em; }
+li b { color: #fff; font-weight: 600; }
+.foot { color: var(--mist); font-weight: 400; display: flex; gap: .9em; align-items: center; flex-wrap: wrap; }
+.foot .url { color: #fff; font-weight: 600; }
+.pill { border: 1.5px solid rgba(255,255,255,.35); border-radius: 99px; padding: .15em .7em; }
+/* product frames */
+.frame { position: absolute; z-index: 1; border-radius: 14px; overflow: hidden; background: #fff;
+  box-shadow: 0 24px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.12); }
+.frame .bar { height: 30px; background: #eef1f5; display: flex; align-items: center; gap: 7px; padding: 0 12px; }
+.frame .bar i { width: 10px; height: 10px; border-radius: 50%; background: #c7ced8; }
+.frame .bar span { margin-left: 10px; font-size: 13px; color: #5b6676; font-weight: 600; }
+.frame img { display: block; width: 100%; height: calc(100% - 30px); object-fit: cover; object-position: center; }
+.inset { position: absolute; z-index: 3; border-radius: 10px; overflow: hidden; background: #fff;
+  box-shadow: 0 18px 40px rgba(0,0,0,.5); border-top: 4px solid var(--orange); }
+.inset img { display: block; width: 100%; height: auto; }
+.badge { position: absolute; z-index: 4; background: var(--orange); color: #fff; font-weight: 800; border-radius: 8px;
+  padding: .3em .7em; box-shadow: 0 10px 24px rgba(0,0,0,.35); }
+
+/* ---------- wide (GitHub / OG / X / LinkedIn), sizes scale with viewport width */
+.wide .copy { left: 4.4vw; top: 7.2vh; width: 41vw; }
+.wide .tag { font-size: 2.55vw; margin-top: 2.6vh; }
+.wide ul { gap: 1.25vh; margin-top: 4vh; font-size: 1.62vw; }
+.wide .foot { position: absolute; left: 4.4vw; bottom: 5.4vh; font-size: 1.25vw; z-index: 2; }
+.wide .frame { left: 49vw; top: 9vh; width: 60vw; height: 84vh; }
+.wide .inset { left: 44vw; bottom: 10vh; width: 31vw; }
+.wide .badge { left: 76vw; top: 4.5vh; font-size: 1.3vw; }
+
+/* ---------- square (1080x1080) */
+.square .copy { left: 6vw; top: 5.5vh; width: 88vw; }
+.square .logo { width: 62vw; }
+.square .tag { font-size: 4.1vw; margin-top: 2vh; }
+.square .frame { left: 6vw; top: 27vh; width: 88vw; height: 40vh; }
+.square .inset { right: 3vw; top: 53vh; width: 52vw; }
+.square ul { position: absolute; left: 0; top: 66vh; width: 88vw; grid-template-columns: 1fr 1fr; gap: 1.3vh 3vw; font-size: 2.6vw; z-index: 2; }
+.square .foot { position: absolute; left: 6vw; bottom: 4vh; font-size: 2.2vw; z-index: 2; }
+.square .badge { right: 6vw; top: 23.5vh; font-size: 2.4vw; }
+
+/* ---------- story (1080x1920): positions in vh, type in px-equivalent vw */
+.story .copy { left: 7vw; top: 4.5vh; width: 86vw; }
+.story .logo { width: 80vw; }
+.story .tag { font-size: 5.4vw; margin-top: 1.4vh; }
+.story .frame { left: 7vw; top: 25vh; width: 86vw; height: 33vh; }
+.story .inset { left: 4vw; top: 51vh; width: 66vw; }
+.story .pdf { position: absolute; z-index: 2; right: 5vw; top: 47.5vh; width: 38vw; border-radius: 6px; overflow: hidden;
+  transform: rotate(4deg); box-shadow: 0 18px 40px rgba(0,0,0,.5); background: #fff; }
+.story .pdf img { display: block; width: 100%; height: auto; }
+.story ul { position: absolute; left: 0; top: 61vh; width: 86vw; gap: 1vh; font-size: 3.4vw; z-index: 2; } /* inside .copy (top 4.5vh) */
+.story .foot { position: absolute; left: 7vw; bottom: 3.4vh; font-size: 2.6vw; z-index: 2; }
+.story .badge { right: 7vw; top: 22.6vh; font-size: 3.4vw; }
+
+/* ---------- README banner (1280x420) */
+.banner .copy { left: 4.4vw; top: 50%; transform: translateY(-50%); width: 44vw; }
+.banner .tag { font-size: 2.3vw; margin-top: 3vh; }
+.banner ul { margin-top: 4.5vh; font-size: 1.45vw; gap: 1.6vh; }
+.banner .frame { left: 52vw; top: 9vh; width: 50vw; height: 100vh; }
+.banner .frame img { object-position: 40% 35%; }
+.banner .inset { left: 47vw; bottom: 9vh; width: 26vw; }
+.banner .foot, .banner .badge { display: none; }
+</style>
+</head>
+<body>
+  <div class="copy">
+    <img class="logo" src="../../logo/logo-on-dark.svg" alt="LoRaMapper">
+    <p class="tag">Map LoRa nodes for deployment planning</p>
+    <ul id="feats"></ul>
+  </div>
+  <div class="frame"><div class="bar"><i></i><i></i><i></i><span>LoRaMapper · TRAILblazer: UIC Campus Core</span></div><img src="../assets/hero-map.png" alt=""></div>
+  <div class="inset"><img src="../assets/los-panel.png" alt=""></div>
+  <div class="pdf" hidden><img src="../../../screenshots/16-pdf-export.png" alt=""></div>
+  <div class="badge">Free &amp; open source</div>
+  <div class="foot"><span class="url">github.com/jeremyriel/loramapper</span><span class="pill">MIT</span><span class="pill">Runs locally</span><span class="pill">Python</span></div>
+<script>
+{
+  const layout = new URLSearchParams(location.search).get("layout") || "wide";
+  document.body.className = layout;
+  const feats = {
+    wide: ["<b>Sites &amp; links</b> with true + magnetic bearings", "<b>Range rings</b> on the WGS84 ellipsoid", "<b>Terrain line of sight</b> + Fresnel zone", "<b>Coverage holes</b> across your area", "<b>Print-ready PDF</b>, GeoJSON, KML"],
+    square: ["<b>True + magnetic</b> bearings", "<b>Geodesic</b> range rings", "<b>Terrain LOS</b> + Fresnel", "<b>Coverage holes</b>", "<b>PDF</b> · GeoJSON · KML", "<b>DD · DMS · MGRS · UTM</b>"],
+    story: ["<b>Plot sites</b> with Meshtastic short names", "<b>Bearings</b>: true, magnetic, back", "<b>Terrain line of sight</b> + Fresnel zone", "<b>Coverage holes</b> before you deploy", "<b>Print-ready PDF</b> maps for the field", "<b>DD · DMS · MGRS · UTM</b> input"],
+    banner: ["<b>Range rings, links &amp; bearings</b>", "<b>Terrain line of sight</b> + Fresnel zone", "<b>Coverage holes</b> · PDF · GeoJSON · KML"],
+  }[layout];
+  document.getElementById("feats").innerHTML = feats.map((f) => `<li><span>${f}</span></li>`).join("");
+  if (layout === "story") document.querySelector(".pdf").hidden = false;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+[project]
+name = "loramapper"
+version = "1.0.0"
+description = "Map LoRa nodes for deployment planning: range rings, true/magnetic bearings, terrain line of sight, Fresnel zone, coverage holes and PDF maps."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Jeremy Riel" }]
+keywords = ["lora", "meshtastic", "mesh-network", "rf-planning", "line-of-sight", "fresnel-zone", "gis", "mapping"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Web Environment",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Communications :: Ham Radio",
+    "Topic :: Scientific/Engineering :: GIS",
+]
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pyproj>=3.6",
+    "mgrs>=1.4",
+    "pygeomag>=1.1",
+    "shapely>=2.0",
+    "pillow>=10.0",
+    "numpy>=1.26",
+    "reportlab>=4.0",
+    "httpx>=0.27",
+    "python-multipart>=0.0.9",
+]
+
+[project.urls]
+Homepage = "https://github.com/jeremyriel/loramapper"
+Documentation = "https://github.com/jeremyriel/loramapper/tree/main/docs"
+Issues = "https://github.com/jeremyriel/loramapper/issues"
+Author = "https://jeremyriel.com"
+
+[project.scripts]
+loramapper = "loramapper.app:main"
+
+[dependency-groups]
+dev = [
+    "fonttools>=4.69.1",
+    "playwright>=1.65.3",
+    "pypdfium2>=5.15.2",
+    "pytest>=8.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["loramapper"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
